@@ -2,7 +2,7 @@
   "name": "toeic600-project",
   "version": "0.1.0",
   "private": true,
-  "homepage": "https://https://ngantk23.github.io/toeic-600-essential-words-master",
+  "homepage": "https://ngantk23.github.io/toeic-600-essential-words-master",
   "dependencies": {
     "@material-ui/core": "^3.0.1",
     "@material-ui/icons": "^3.0.1",
