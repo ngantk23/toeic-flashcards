@@ -1,0 +1,175 @@
+body {
+  margin: 0;
+  padding: 0;
+  font-family: sans-serif;
+}
+
+.block-header {
+  position: fixed !important;
+  justify-content: center !important;
+  flex-direction: unset !important;
+  .block-header-content {
+    width: 100%;
+    max-width: 1920px !important;
+    position: relative;
+    .block-header-content-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-grow: 1;
+    }
+  }
+}
+
+.block-body-content {
+  box-sizing: border-box;
+  padding: 60px 24px 10px 24px;
+  position: relative;
+  max-width: 1920px !important;
+  margin: 0 auto;
+  @media only screen and (max-width: 600px) {
+    padding: 60px 10px 10px 10px;
+  }
+  @media only screen and (max-width: 960px) {
+    padding: 60px 15px 10px 15px;
+  }
+}
+
+.block-footer {
+  padding: 0px 30px 60px 30px;
+  margin-top: 10%;
+  .block-footer-devider {
+    margin-bottom: 20px !important;
+    max-width: 1920px !important;
+    margin: 0 auto;
+  }
+  .block-footer-content {
+    max-width: 1920px !important;
+    padding: 0px 10px;
+    margin: 0 auto;
+    .block-footer-content-link {
+      color: #0366d6 !important;
+      cursor: pointer;
+      margin: 0px 5px;
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.flashcard-app {
+  max-width: 960px;
+  margin: 0 auto;
+  .flashcard-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .flashcard-group-select {
+    min-width: 360px !important;
+  }
+  .flashcard-meta {
+    margin-bottom: 8px !important;
+  }
+  .flashcard-progress {
+    margin-bottom: 12px !important;
+  }
+  .flashcard-error {
+    color: #d32f2f;
+    margin-bottom: 12px !important;
+  }
+  .flashcard-card {
+    cursor: pointer;
+    border-radius: 12px !important;
+    background: linear-gradient(120deg, #f3e5f5, #ede7f6);
+    margin-bottom: 14px;
+    .flashcard-word {
+      font-size: 36px !important;
+      margin-bottom: 8px !important;
+    }
+    .flashcard-pronounce {
+      color: #5e35b1;
+      margin-bottom: 12px !important;
+    }
+    .flashcard-hint {
+      color: #666;
+      font-style: italic;
+    }
+    .flashcard-answer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+  }
+  .flashcard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .flashcard-loop-note {
+    color: #555;
+  }
+
+  .quiz-result-item {
+    border: 1px solid #ddd;
+    border-left: 6px solid #90a4ae;
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #fafafa;
+  }
+
+  .quiz-result-item-correct {
+    border-left-color: #2e7d32;
+    background: #f1f8e9;
+  }
+
+  .quiz-result-item-wrong {
+    border-left-color: #c62828;
+    background: #ffebee;
+  }
+
+  .quiz-result-item-unanswered {
+    border-left-color: #ef6c00;
+    background: #fff3e0;
+  }
+
+  .quiz-result-word {
+    font-weight: 600 !important;
+    margin-bottom: 4px !important;
+  }
+
+  .quiz-result-detail {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .quiz-result-status {
+    display: inline-block;
+    margin-top: 6px;
+    font-weight: 700 !important;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eceff1;
+    color: #455a64;
+  }
+
+  .quiz-result-status-correct {
+    background: #c8e6c9;
+    color: #1b5e20;
+  }
+
+  .quiz-result-status-wrong {
+    background: #ffcdd2;
+    color: #b71c1c;
+  }
+
+  .quiz-result-status-unanswered {
+    background: #ffe0b2;
+    color: #e65100;
+  }
+}
