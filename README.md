@@ -11,8 +11,19 @@ In the project directory, you can run:
 Runs the app in the development mode.<br>
 Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
 
+The first screen lets you choose **English (TOEIC)** or **Japanese (JLPT N5)**. With the default HashRouter URLs:
+
+- `http://localhost:3000/#/` — language select
+- `http://localhost:3000/#/en` — TOEIC mode
+- `http://localhost:3000/#/ja` — JLPT N5 mode
+
 The page will reload if you make edits.<br>
 You will also see any lint errors in the console.
+
+### Data
+
+- TOEIC words: `public/data/toeic_600_words.csv` (local).
+- JLPT N5 words: `public/data/n5.csv`, sourced from [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (`src/n5.csv`). Grouping uses `Genki_Ln.*` / `Intermediate_Japanese_Ln.*` tags when present; otherwise **JLPT N5 (general)**.
 
 ### Deploy to GitHub Pages
 

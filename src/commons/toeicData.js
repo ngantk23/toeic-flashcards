@@ -1,59 +1,6 @@
+import { normalizeCell, parseCSV } from './csvParse';
+
 const LOCAL_TOEIC_CSV_URL = `${process.env.PUBLIC_URL || ''}/data/toeic_600_words.csv`;
-
-const normalizeCell = (cell) => {
-  if (!cell) {
-    return '';
-  }
-  return cell.replace(/\r/g, '').trim();
-};
-
-const parseCSV = (rawText) => {
-  const rows = [];
-  let current = '';
-  let row = [];
-  let insideQuotes = false;
-
-  for (let i = 0; i < rawText.length; i += 1) {
-    const char = rawText[i];
-    const nextChar = rawText[i + 1];
-
-    if (char === '"') {
-      if (insideQuotes && nextChar === '"') {
-        current += '"';
-        i += 1;
-      } else {
-        insideQuotes = !insideQuotes;
-      }
-      continue;
-    }
-
-    if (char === ',' && !insideQuotes) {
-      row.push(current);
-      current = '';
-      continue;
-    }
-
-    if ((char === '\n' || char === '\r') && !insideQuotes) {
-      if (char === '\r' && nextChar === '\n') {
-        i += 1;
-      }
-      row.push(current);
-      rows.push(row);
-      row = [];
-      current = '';
-      continue;
-    }
-
-    current += char;
-  }
-
-  if (current || row.length) {
-    row.push(current);
-    rows.push(row);
-  }
-
-  return rows;
-};
 
 const toWord = (cells, indexByKey, index) => ({
   id: index + 1,

@@ -10,6 +10,7 @@ import Switch from '@material-ui/core/Switch';
 import FormControlLabel from '@material-ui/core/FormControlLabel';
 
 import { buildFlashcardGroups, getFallbackWords, loadToeicWords } from '../../commons/toeicData';
+import { buildN5Groups, getFallbackN5Words, loadN5Words } from '../../commons/n5Data';
 
 const shuffleList = (items) => {
   const result = items.slice();
@@ -51,17 +52,31 @@ class FlashcardTrainer extends PureComponent {
     this.initialize();
   }
 
+  componentDidUpdate(prevProps) {
+    if (prevProps.dataset !== this.props.dataset) {
+      this.setState({ loading: true }, () => this.initialize());
+    }
+  }
+
+  isN5 = () => this.props.dataset === 'n5';
+
   initialize = async () => {
+    const useN5 = this.isN5();
     try {
-      const words = await loadToeicWords();
+      const words = useN5 ? await loadN5Words() : await loadToeicWords();
       this.setupWords(words);
     } catch (e) {
-      this.setupWords(getFallbackWords(), 'Unable to load the full online dataset. Using sample words.');
+      this.setupWords(
+        useN5 ? getFallbackN5Words() : getFallbackWords(),
+        useN5
+          ? 'Unable to load local N5 vocabulary. Using sample entries.'
+          : 'Unable to load local TOEIC vocabulary. Using sample words.'
+      );
     }
   };
 
   setupWords = (words, error = '') => {
-    const groups = buildFlashcardGroups(words);
+    const groups = this.isN5() ? buildN5Groups(words) : buildFlashcardGroups(words);
     const firstGroup = groups[0] || { id: 1, words: [] };
     this.setState({
       loading: false,
@@ -292,8 +307,14 @@ class FlashcardTrainer extends PureComponent {
       quizMeta,
     } = this.state;
 
+    const isJa = this.isN5();
+
     if (loading) {
-      return <Typography variant="title">Loading TOEIC vocabulary...</Typography>;
+      return (
+        <Typography variant="title">
+          {isJa ? 'Loading JLPT N5 vocabulary...' : 'Loading TOEIC vocabulary...'}
+        </Typography>
+      );
     }
 
     const currentCard = this.getCurrentCard();
@@ -313,7 +334,7 @@ class FlashcardTrainer extends PureComponent {
         <div className="flashcard-toolbar">
           <TextField
             select
-            label="Topic"
+            label={isJa ? 'Lesson group' : 'Topic'}
             value={selectedGroupId}
             onChange={this.handleSelectGroup}
             className="flashcard-group-select"
@@ -332,7 +353,7 @@ class FlashcardTrainer extends PureComponent {
           {mode === 'study' ? (
             <div className="flashcard-actions">
               <Button variant="contained" color="primary" onClick={this.startQuiz}>
-                Start topic test
+                {isJa ? 'Start lesson test' : 'Start topic test'}
               </Button>
               <Button variant="contained" color="secondary" onClick={this.startMixedQuiz}>
                 Start mixed test (50)
@@ -348,22 +369,24 @@ class FlashcardTrainer extends PureComponent {
               color="primary"
               onClick={quizMeta.type === 'mixed' ? this.startMixedQuiz : this.startQuiz}
             >
-              {quizMeta.type === 'mixed' ? 'Retake mixed test (50)' : 'Retake topic test'}
+              {quizMeta.type === 'mixed'
+                ? 'Retake mixed test (50)'
+                : (isJa ? 'Retake lesson test' : 'Retake topic test')}
             </Button>
           )}
         </div>
 
         {mode === 'study' ? (
           <Typography variant="body1" className="flashcard-meta">
-            {`Topic: ${currentCard.topic} | Card ${cardIndex + 1}/${cards.length}`}
+            {`${isJa ? 'Lesson' : 'Topic'}: ${currentCard.topic} | Card ${cardIndex + 1}/${cards.length}`}
           </Typography>
         ) : mode === 'quiz' ? (
           <Typography variant="body1" className="flashcard-meta">
-            {`${quizMeta.type === 'mixed' ? 'Mixed test (50 words)' : `Topic test: ${quizMeta.label}`} | Question ${quizIndex + 1}/${quizTotal} | Answered ${answeredCount}/${quizTotal}`}
+            {`${quizMeta.type === 'mixed' ? 'Mixed test (50 words)' : `${isJa ? 'Lesson test' : 'Topic test'}: ${quizMeta.label}`} | Question ${quizIndex + 1}/${quizTotal} | Answered ${answeredCount}/${quizTotal}`}
           </Typography>
         ) : (
           <Typography variant="body1" className="flashcard-meta">
-            {`${quizMeta.type === 'mixed' ? 'Mixed test result' : `Topic test result: ${quizMeta.label}`} | Score: ${quizScore}/${quizTotal}`}
+            {`${quizMeta.type === 'mixed' ? 'Mixed test result' : `${isJa ? 'Lesson test result' : 'Topic test result'}: ${quizMeta.label}`} | Score: ${quizScore}/${quizTotal}`}
           </Typography>
         )}
         <LinearProgress
@@ -394,9 +417,24 @@ class FlashcardTrainer extends PureComponent {
                 {showAnswer ? (
                   <div className="flashcard-answer">
                     <Typography variant="subheading">{`Meaning: ${currentCard.meaning}`}</Typography>
-                    <Typography variant="body1">{`Definition: ${currentCard.definition}`}</Typography>
-                    <Typography variant="body1">{`Example: ${currentCard.example}`}</Typography>
-                    <Typography variant="body1">{`Vietnamese example: ${currentCard.exampleVi}`}</Typography>
+                    {isJa ? (
+                      <div>
+                        <Typography variant="body1">{`Reading: ${currentCard.pronounce}`}</Typography>
+                        {currentCard.tags ? (
+                          <Typography variant="caption">{`Tags: ${currentCard.tags}`}</Typography>
+                        ) : null}
+                      </div>
+                    ) : (
+                      <div>
+                        <Typography variant="body1">{`Definition: ${currentCard.definition}`}</Typography>
+                        {currentCard.example ? (
+                          <Typography variant="body1">{`Example: ${currentCard.example}`}</Typography>
+                        ) : null}
+                        {currentCard.exampleVi ? (
+                          <Typography variant="body1">{`Vietnamese example: ${currentCard.exampleVi}`}</Typography>
+                        ) : null}
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <Typography variant="body1" className="flashcard-hint">
@@ -509,13 +547,19 @@ class FlashcardTrainer extends PureComponent {
             ? `Loop mode is always on: after ${currentGroup.name || 'this group'}, cards restart from the beginning.`
             : mode === 'quiz'
               ? (quizMeta.type === 'mixed'
-                ? 'Mixed test contains 50 random words from all topics with A/B/C/D choices.'
-                : 'Topic test includes all words in the selected topic with A/B/C/D choices.')
+                ? 'Mixed test contains 50 random words from all vocabulary with A/B/C/D choices.'
+                : (isJa
+                  ? 'Lesson test includes all words in the selected lesson group with A/B/C/D choices.'
+                  : 'Topic test includes all words in the selected topic with A/B/C/D choices.'))
               : 'Review shows your selected answer and the correct answer for each question.'}
         </Typography>
       </div>
     );
   }
 }
+
+FlashcardTrainer.defaultProps = {
+  dataset: 'toeic',
+};
 
 export default FlashcardTrainer;

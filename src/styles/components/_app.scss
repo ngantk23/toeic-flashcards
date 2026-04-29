@@ -173,3 +173,37 @@ body {
     color: #e65100;
   }
 }
+
+.welcome-screen {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 16px 80px;
+  .welcome-title {
+    text-align: center;
+    font-size: 28px !important;
+  }
+  .welcome-subtitle {
+    text-align: center;
+    color: #555;
+    margin-bottom: 24px !important;
+  }
+  .welcome-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+  }
+  .welcome-card {
+    flex: 1 1 300px;
+    max-width: 400px;
+    border-radius: 12px !important;
+  }
+}
+
+.study-toolbar-inner {
+  width: 100%;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
